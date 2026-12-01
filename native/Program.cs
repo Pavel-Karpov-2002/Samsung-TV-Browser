@@ -40,6 +40,8 @@ namespace Horizon
         private int x;
         private int y;
         private int pointerSpeed = 3;
+        private Entry editEntry;
+        private string editRequest;
 
         private string StatePath => Path.Combine(DirectoryInfo.Data, "browser-state.json");
 
@@ -90,6 +92,7 @@ namespace Horizon
         protected override void OnPause()
         {
             foreground = false;
+            CloseEditEntry(false);
             HideCursor();
             page?.Suspend();
             base.OnPause();
@@ -240,7 +243,12 @@ namespace Horizon
             else
             {
                 HideCursor();
-                if (showToolbar) toolbar.SetFocus(true);
+                if (editEntry != null)
+                {
+                    PositionEditEntry();
+                    editEntry.RaiseTop();
+                }
+                else if (showToolbar) toolbar.SetFocus(true);
             }
         }
 
@@ -281,7 +289,14 @@ namespace Horizon
                     break;
                 case "overlay":
                     dialog = value == "1";
+                    if (!dialog) CloseEditEntry(false);
                     Layout();
+                    break;
+                case "edit-ime":
+                    OpenEditEntry(value);
+                    break;
+                case "edit-cancel":
+                    if (value == editRequest) CloseEditEntry(false);
                     break;
                 case "back":
                     if (page?.CanGoBack() == true) page.GoBack();
@@ -316,6 +331,70 @@ namespace Horizon
                     break;
             }
         }
+
+        private void OpenEditEntry(string payload)
+        {
+            var parts = payload.Split(new[] { Delimiter }, 2);
+            if (parts.Length != 2 || parts[0].Length == 0 || parts[0].Length > 90 || parts[1].Length > 2048) return;
+            if (!foreground || !dialog || editEntry != null)
+            {
+                ReplyToEdit(parts[0], "unavailable", "");
+                return;
+            }
+            editRequest = parts[0];
+            try
+            {
+                editEntry = new Entry(window)
+                {
+                    IsSingleLine = true,
+                    IsEditable = true,
+                    Text = System.Security.SecurityElement.Escape(parts[1])
+                };
+                editEntry.SetInputPanelEnabled(true);
+                editEntry.SetInputPanelReturnKeyType(InputPanelReturnKeyType.Done);
+                editEntry.Activated += AcceptEditEntry;
+                PositionEditEntry();
+                editEntry.Show();
+                editEntry.RaiseTop();
+                editEntry.SetFocus(true);
+                editEntry.MoveCursorEnd();
+                editEntry.ShowInputPanel();
+            }
+            catch (Exception)
+            {
+                CloseEditEntry(false, "unavailable");
+            }
+        }
+
+        private void PositionEditEntry()
+        {
+            var screen = window.ScreenSize;
+            editEntry.Geometry = new Rect(screen.Width / 8, screen.Height / 6, screen.Width * 3 / 4, Math.Max(44, screen.Height / 14));
+        }
+
+        private void AcceptEditEntry(object sender, EventArgs args) => CloseEditEntry(true);
+
+        private void CloseEditEntry(bool commit, string status = "closed")
+        {
+            if (editRequest == null) return;
+            var id = editRequest;
+            var entry = editEntry;
+            string value = "";
+            editRequest = null;
+            editEntry = null;
+            if (entry != null)
+            {
+                if (commit) value = Entry.ConvertMarkupToUtf8(entry.Text ?? "");
+                entry.Activated -= AcceptEditEntry;
+                entry.HideInputPanel();
+                entry.Unrealize();
+            }
+            if (foreground) toolbar?.SetFocus(true);
+            ReplyToEdit(id, commit ? "done" : status, value);
+        }
+
+        private void ReplyToEdit(string id, string status, string value) =>
+            Eval("window.horizon.editComplete(" + Js(id) + "," + Js(status) + "," + Js(value) + ")");
 
         private void EnterVideoFullscreen()
         {
@@ -440,6 +519,7 @@ namespace Horizon
         {
             if (!foreground || (DateTime.UtcNow - lastBack).TotalMilliseconds < 140) return;
             lastBack = DateTime.UtcNow;
+            if (editEntry != null) { CloseEditEntry(true); return; }
             if (!pointer && !fullscreen) { Eval("window.horizon.remote('back')"); return; }
             if (webFullscreen) page?.ExitFullscreen();
             pointer = fullscreen = webFullscreen = false;

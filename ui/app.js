@@ -18,6 +18,7 @@ const paths = {
   star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z"/>',
   pointer: '<path d="m4 3 16 10-7 1-2 7Z"/>', expand: '<path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>',
   search: '<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/>',
+  mic: '<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1m-7 8v3m-3 0h6"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>', weather: '<path d="M7 17a4 4 0 0 1-.7-7.9 6 6 0 0 1 11.3.8A3.5 3.5 0 0 1 17 17Z"/>',
   video: '<path d="m9 6 10 6-10 6Z" fill="currentColor" stroke="none"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
@@ -103,6 +104,8 @@ let pageError = false;
 let storageTimer;
 let weatherChecked = 0;
 let tilePage = 0;
+let voiceInput;
+let nativeEdit;
 const missingFavicons = new Set();
 
 function save() {
@@ -306,8 +309,11 @@ function updateWeather() {
   }).catch(() => { if (generation === weatherGeneration) weatherLabel(city.name + " · " + text("weatherError")); });
 }
 function showPanel(kind, title, draw, focus = true) {
+  closeVoiceInput();
+  cancelNativeEdit();
   if (!panelKind) sourceFocus = document.activeElement;
   panelKind = kind;
+  $("overlay").classList.toggle("address-panel", kind === "address");
   $("dialog-title").textContent = title;
   $("dialog-body").replaceChildren();
   $("overlay").hidden = false;
@@ -318,6 +324,8 @@ function showPanel(kind, title, draw, focus = true) {
 }
 function hidePanel(restore = true) {
   if (!panelKind) return;
+  closeVoiceInput();
+  cancelNativeEdit();
   panelKind = null;
   $("overlay").hidden = true;
   $("dialog-body").replaceChildren();
@@ -337,7 +345,7 @@ function field(body, title, value = "", opts = null) {
     }
   } else {
     input.maxLength = 2048;
-    if (isNative()) input.inputMode = "none";
+    if (isNative()) useNativeEditor(input);
   }
   input.value = value;
   line.append(input);
@@ -350,72 +358,299 @@ function actions(body, ...buttons) {
   body.append(row);
   return row;
 }
-function keyboard(body, input, submit) {
+function cancelNativeEdit() {
+  if (!nativeEdit) return;
+  const { id } = nativeEdit;
+  nativeEdit = null;
+  tvEvent("edit-cancel", id);
+}
+function openNativeEditor(input, nextFocus = input) {
+  if (nativeEdit) return;
+  const id = uid();
+  nativeEdit = { id, input, nextFocus };
+  tvEvent("edit-ime", id + "\u0001" + input.value.slice(0, 2048));
+}
+function useNativeEditor(input, afterEdit = input) {
+  input.readOnly = true;
+  input.inputMode = "none";
+  input.setAttribute("aria-haspopup", "dialog");
+  input.onclick = () => openNativeEditor(input, afterEdit);
+  input.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      if (!event.repeat) openNativeEditor(input, afterEdit);
+    }
+  });
+}
+function completeNativeEdit(id, result, value) {
+  if (!nativeEdit || id !== nativeEdit.id) return;
+  const { input, nextFocus } = nativeEdit;
+  nativeEdit = null;
+  if (!input.isConnected) return;
+  if (result === "done") {
+    input.value = value.slice(0, input.maxLength);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  } else if (result === "unavailable") {
+    notify(voiceLabels[state.settings.lang].keyboardUnavailable);
+  }
+  (result === "done" && !nextFocus.disabled ? nextFocus : input).focus();
+}
+function closeVoiceInput() {
+  if (!voiceInput) return;
+  voiceInput.cancel();
+  voiceInput = null;
+}
+function microphone(input, language) {
+  const strings = voiceLabels[state.settings.lang];
+  const indicator = make("p", "voice-status");
+  indicator.setAttribute("role", "status");
+  indicator.hidden = true;
+  const trigger = button("", activate, "voice-key");
+  const symbol = make("span");
+  icon(symbol, "mic");
+  const caption = make("span", "", strings.mic);
+  trigger.append(symbol, caption);
+  let recognition;
+  function show(message = "", active = false) {
+    indicator.hidden = !message;
+    indicator.textContent = message;
+    trigger.setAttribute("aria-pressed", String(active));
+    const name = active ? strings.stop : strings.mic;
+    caption.textContent = name;
+    label(trigger, name);
+  }
+  function cancel() {
+    const current = recognition;
+    recognition = null;
+    if (current) {
+      try { current.abort(); } catch (_) {}
+    }
+    show();
+  }
+  function activate() {
+    if (recognition) {
+      try {
+        recognition.stop();
+        if (recognition) show(strings.processing, true);
+      } catch (_) {
+        cancel();
+        show(strings.unavailable);
+      }
+      return;
+    }
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (typeof SpeechRecognition !== "function") { show(strings.unavailable); return; }
+    const start = input.selectionStart;
+    const end = input.selectionEnd;
+    const original = input.value;
+    try {
+      const current = new SpeechRecognition();
+      recognition = current;
+      current.lang = language();
+      current.interimResults = false;
+      current.continuous = false;
+      current.onresult = event => {
+        if (recognition !== current) return;
+        const words = Array.from(event.results).filter(result => result.isFinal).map(result => result[0].transcript.trim()).filter(Boolean).join(" ");
+        recognition = null;
+        if (!words) { show(strings.noSpeech); return; }
+        const before = original.slice(0, start);
+        const after = original.slice(end);
+        const prefix = before && !/\s$/.test(before) ? " " : "";
+        const suffix = after && !/^\s/.test(after) ? " " : "";
+        input.value = (before + prefix + words + suffix + after).slice(0, input.maxLength);
+        const position = Math.min(input.value.length, before.length + prefix.length + words.length);
+        input.setSelectionRange(position, position);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        show();
+      };
+      current.onerror = event => {
+        if (recognition !== current) return;
+        recognition = null;
+        const message = {
+          "not-allowed": strings.denied, "service-not-allowed": strings.denied, "no-speech": strings.noSpeech
+        }[event.error] || strings.unavailable;
+        show(message);
+      };
+      current.onend = () => {
+        if (recognition !== current) return;
+        recognition = null;
+        show(strings.noSpeech);
+      };
+      current.start();
+      show(strings.listening, true);
+    } catch (_) {
+      recognition = null;
+      show(strings.unavailable);
+    }
+  }
+  input.addEventListener("input", () => { if (recognition) cancel(); });
+  show();
+  voiceInput = { cancel };
+  return { trigger, indicator };
+}
+function addressSubmit(input, submit, className) {
+  const go = button("", submit, className);
+  const refresh = () => {
+    go.textContent = normalize(input.value, false) ? text("open") : keyboardLabels[state.settings.lang].searchQuery;
+    go.disabled = !input.value.trim();
+  };
+  input.addEventListener("input", refresh);
+  refresh();
+  return go;
+}
+function keyboard(body, input, submit, addressRow, focusKeys = false) {
+  const keyboard = make("div", "tv-keyboard");
+  const bar = make("div", "keyboard-bar");
+  const modes = make("div", "keyboard-modes");
+  const layouts = make("div", "keyboard-layouts");
+  const surface = make("div", "keyboard-surface");
   const grid = make("div", "key-grid");
+  const rail = make("div", "key-rail");
+  const footer = make("div", "key-footer");
+  const strings = keyboardLabels[state.settings.lang];
   let language = state.settings.lang;
   let caps = false;
+  let symbols = false;
   let caret = input.value.length;
   let end = caret;
+  const address = Boolean(addressRow);
   const mark = () => {
     if (input.selectionStart === null) return;
     caret = input.selectionStart; end = input.selectionEnd;
   };
-  input.addEventListener("click", mark);
-  input.addEventListener("keyup", mark);
-  input.addEventListener("focus", mark);
+  for (const event of ["click", "keyup", "focus", "input"]) input.addEventListener(event, mark);
   function insert(value) {
     const textValue = input.value;
-    const start = value === null && end === caret ? Math.max(0, caret - 1) : caret;
+    const before = textValue.slice(0, caret);
+    const lastCharacter = before.match(/[\s\S]$/u);
+    const start = value === null && end === caret && lastCharacter ? caret - lastCharacter[0].length : caret;
     const addition = value || "";
     input.value = (textValue.slice(0, start) + addition + textValue.slice(end)).slice(0, input.maxLength);
     caret = end = Math.min(input.value.length, start + addition.length);
     input.setSelectionRange(caret, end);
     input.dispatchEvent(new Event("input", { bubbles: true }));
   }
-  function draw() {
+  function drawKeys() {
     const current = languages[language];
-    const next = languageKeys[(languageKeys.indexOf(language) + 1) % languageKeys.length];
+    letters.setAttribute("aria-pressed", String(!symbols));
+    numbers.setAttribute("aria-pressed", String(symbols));
+    shift.setAttribute("aria-pressed", String(caps));
+    shift.disabled = symbols;
     grid.replaceChildren();
-    for (const letter of "1234567890-_" + current.keys + ".,:/@?&=#!%") {
-      const key = caps ? letter.toLocaleUpperCase(current.locale) : letter;
-      grid.append(button(key, () => insert(key), ""));
+    const rows = symbols ? ["1234567890", "!@#$%&*-_+=", ".:/?\\,;()[]", "{}<>\x22'~|^€¿¡"] : current.rows;
+    grid.style.setProperty("--key-columns", Math.max(...rows.map(row => row.length)));
+    for (const keys of rows) {
+      const row = make("div", "key-row");
+      const characters = symbols || caps ? keys : keys.toLocaleLowerCase(current.locale);
+      for (const character of characters) row.append(button(character, () => insert(character), ""));
+      grid.append(row);
     }
-    const changeLang = button(language.toUpperCase(), () => { language = next; draw(); grid.querySelector(".layout-key").focus(); }, "layout-key");
-    label(changeLang, text("layout") + " · " + current.name + " → " + languages[next].name);
-    const capsKey = button("⇧", () => { caps = !caps; draw(); grid.firstElementChild.focus(); }, "");
-    const space = button("␣", () => insert(" "), "");
-    label(space, text("space"));
-    const erase = button("⌫", () => insert(null), "");
-    label(erase, text("erase"));
-    const controls = make("div", "key-controls");
-    controls.append(changeLang, capsKey, space, erase);
-    grid.append(controls);
   }
+  const letters = button(languages[language].rows[0].slice(0, 3), () => { symbols = false; drawKeys(); }, "");
+  label(letters, strings.letters);
+  const numbers = button("123 #+=", () => { symbols = true; drawKeys(); }, "");
+  label(numbers, strings.symbols);
+  const changeLang = button(languages[language].name, () => {
+    layouts.hidden = !layouts.hidden;
+    changeLang.setAttribute("aria-expanded", String(!layouts.hidden));
+    if (!layouts.hidden) layouts.querySelector('[aria-pressed="true"]').focus();
+  }, "layout-key");
+  changeLang.setAttribute("aria-expanded", "false");
+  label(changeLang, text("layout") + " · " + languages[language].name);
+  for (const key of languageKeys) {
+    const option = button(languages[key].name, () => {
+      language = key;
+      symbols = false;
+      letters.textContent = languages[key].rows[0].slice(0, 3);
+      changeLang.textContent = languages[key].name;
+      label(changeLang, text("layout") + " · " + languages[key].name);
+      layouts.querySelector('[aria-pressed="true"]').setAttribute("aria-pressed", "false");
+      option.setAttribute("aria-pressed", "true");
+      layouts.hidden = true;
+      changeLang.setAttribute("aria-expanded", "false");
+      drawKeys();
+      changeLang.focus();
+    }, "");
+    option.setAttribute("aria-pressed", String(language === key));
+    layouts.append(option);
+  }
+  layouts.hidden = true;
+  const shift = button("⇧", () => { caps = !caps; drawKeys(); }, "");
+  label(shift, strings.shift);
+  const erase = button("⌫", () => insert(null), "");
+  erase.dataset.erase = "true";
+  label(erase, text("erase"));
+  const clear = button(strings.clear, () => {
+    caret = 0;
+    end = input.value.length;
+    insert("");
+  }, "");
+  const space = button(text("space"), () => insert(" "), "space-key");
+  const shortcuts = address ? [".", "/", ".com"] : [".", ",", "?"];
+  modes.append(letters, numbers);
+  bar.append(modes, changeLang);
+  rail.append(shift, erase, clear);
+  surface.append(grid, rail);
+  footer.append(space, ...shortcuts.map(value => button(value, () => insert(value), "")));
+  if (address) {
+    const voice = microphone(input, () => languages[language].locale);
+    addressRow.append(voice.trigger);
+    body.append(voice.indicator);
+    footer.append(addressSubmit(input, submit, "key-submit"));
+  }
+  keyboard.append(bar, layouts, surface, footer);
+  keyboard.hidden = !address;
+  drawKeys();
+  body.append(keyboard);
+
   const toggle = button(text("keyboard"), () => {
-    grid.hidden = !grid.hidden;
-    if (!grid.hidden) grid.firstElementChild.focus();
+    keyboard.hidden = !keyboard.hidden;
+    toggle.setAttribute("aria-expanded", String(!keyboard.hidden));
+    if (!keyboard.hidden) grid.querySelector("button").focus();
   });
-  grid.hidden = !(isNative() && panelKind === "address");
-  draw();
-  if (isNative() && panelKind === "address") grid.firstElementChild.dataset.first = "true";
-  body.append(grid);
+  toggle.setAttribute("aria-expanded", String(address));
+  if (focusKeys) grid.querySelector("button").dataset.first = "true";
   input.addEventListener("keydown", event => {
     if (event.key === "Enter") { event.preventDefault(); submit(); }
   });
   return toggle;
 }
-function addressPanel() {
+function addressPanel(event) {
   showPanel("address", text("addressHint"), body => {
     const input = make("input", "dialog-input");
     input.maxLength = 2048;
-    if (isNative()) input.inputMode = "none";
     input.value = activeTab().url;
     input.placeholder = text("addressHint");
-    if (!isNative()) input.dataset.first = "true";
-    body.append(input);
+    input.setAttribute("aria-label", text("addressHint"));
+    const row = make("div", "address-compose");
+    row.append(input);
+    body.append(row);
     const submit = () => openAddress(input.value, true);
-    const action = actions(body, button(text("open"), submit, "action primary"));
-    action.append(keyboard(body, input, submit));
+    if (isNative()) {
+      const strings = voiceLabels[state.settings.lang];
+      const go = addressSubmit(input, submit, "action primary");
+      const mic = button("", () => {
+        hint.hidden = false;
+        openNativeEditor(input, go);
+      }, "voice-key");
+      const symbol = make("span");
+      icon(symbol, "mic");
+      mic.append(symbol, make("span", "", strings.mic));
+      label(mic, strings.mic);
+      row.append(mic);
+      const hint = make("p", "voice-status", strings.remote);
+      hint.hidden = true;
+      hint.setAttribute("role", "status");
+      body.append(hint);
+      actions(body, go);
+      useNativeEditor(input, go);
+      openNativeEditor(input, go);
+    } else {
+      const focusKeys = event && event.detail === 0;
+      if (!focusKeys) input.dataset.first = "true";
+      keyboard(body, input, submit, row, focusKeys);
+    }
   });
 }
 function showPage(show) {
@@ -503,8 +738,6 @@ function favoritePanel(item, pageUrl = "") {
     const color = field(body, text("color"), item ? item.color : "#236653",
       colors.map(([value, name]) => [value, "● " + text(name)]));
     if (!color.value) color.value = "#236653";
-    let writing = name;
-    for (const input of [name, url, iconUrl]) input.addEventListener("focus", () => { writing = input; });
     const submit = () => {
       const normalized = normalize(url.value, false);
       if (!name.value.trim() || !normalized || (iconUrl.value.trim() && !normalize(iconUrl.value, false))) {
@@ -516,15 +749,19 @@ function favoritePanel(item, pageUrl = "") {
       save(); renderTiles(!item); hidePanel(); notify(text("saved"));
     };
     const row = actions(body, button(text("save"), submit, "action primary"));
-    const proxy = {
-      get value() { return writing.value; }, set value(value) { writing.value = value; },
-      get selectionStart() { return writing.selectionStart; }, get selectionEnd() { return writing.selectionEnd; },
-      get maxLength() { return writing.maxLength; },
-      addEventListener(event, callback) { for (const input of [name, url, iconUrl]) input.addEventListener(event, callback); },
-      setSelectionRange(start, end) { writing.setSelectionRange(start, end); },
-      dispatchEvent(event) { writing.dispatchEvent(event); }
-    };
-    row.append(keyboard(body, proxy, submit));
+    if (!isNative()) {
+      let writing = name;
+      for (const input of [name, url, iconUrl]) input.addEventListener("focus", () => { writing = input; });
+      const proxy = {
+        get value() { return writing.value; }, set value(value) { writing.value = value; },
+        get selectionStart() { return writing.selectionStart; }, get selectionEnd() { return writing.selectionEnd; },
+        get maxLength() { return writing.maxLength; },
+        addEventListener(event, callback) { for (const input of [name, url, iconUrl]) input.addEventListener(event, callback); },
+        setSelectionRange(start, end) { writing.setSelectionRange(start, end); },
+        dispatchEvent(event) { writing.dispatchEvent(event); }
+      };
+      row.append(keyboard(body, proxy, submit));
+    }
     if (item) row.append(button(text("remove"), () => confirmDelete(item.name, () => {
       state.favorites = state.favorites.filter(entry => entry.id !== item.id);
       save(); renderTiles(); hidePanel();
@@ -542,7 +779,7 @@ function folderPanel() {
       save(); folderPanel();
     };
     const row = actions(body, button(text("saveFolder"), submit, "action primary"));
-    row.append(keyboard(body, name, submit));
+    if (!isNative()) row.append(keyboard(body, name, submit));
     const list = make("div", "list");
     if (!state.folders.length) list.append(make("p", "hint", text("noFolders")));
     for (const folder of state.folders) {
@@ -587,7 +824,7 @@ function weatherPanel() {
       }).catch(() => { if (request === searchNumber && results.isConnected) results.textContent = text("weatherError"); });
     };
     const row = actions(body, button(text("find"), submit, "action primary"));
-    row.append(keyboard(body, name, submit));
+    if (!isNative()) row.append(keyboard(body, name, submit));
     body.append(results);
   });
 }
@@ -681,6 +918,7 @@ function moveFocus(direction) {
 }
 
 window.horizon = {
+  editComplete: completeNativeEdit,
   init(raw) {
     state = readState(raw);
     if (!state.tabs.some(tab => tab.id === state.active)) state.active = state.tabs[0].id;
@@ -739,9 +977,17 @@ const clicks = {
 };
 Object.entries(clicks).forEach(([id, handler]) => { $(id).onclick = handler; });
 compactGrid.addEventListener("change", () => renderTiles());
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && !isNative() && voiceInput) voiceInput.cancel();
+});
 $("overlay").onclick = event => { if (event.target === $("overlay")) hidePanel(); };
 document.addEventListener("keydown", event => {
   const editing = ["INPUT", "SELECT"].includes(event.target.tagName);
+  if (event.key === "Backspace" && event.target.closest(".tv-keyboard")) {
+    event.preventDefault();
+    event.target.closest(".tv-keyboard").querySelector("[data-erase]").click();
+    return;
+  }
   if (event.key.startsWith("Arrow")) {
     const horizontal = event.key === "ArrowLeft" || event.key === "ArrowRight";
     if (horizontal && event.target.tagName === "INPUT") return;

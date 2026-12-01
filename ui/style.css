@@ -78,6 +78,21 @@ button:disabled { opacity: .35; cursor: default; }
 .tile:focus-within .edit-tile, .tile:hover .edit-tile { opacity: 1; }
 .overlay { position: fixed; z-index: 5; inset: 0; display: grid; place-items: center; background: #041717b5; padding: 1.4rem; }
 .dialog { width: min(39rem, 93vw); max-height: 92vh; overflow: auto; background: #142e31; border: 1px solid #477776; border-radius: 1.12rem; padding: 1.2rem 1.42rem 1.45rem; box-shadow: 0 18px 48px #0318199e; }
+.overlay.address-panel { align-items: end; padding: 0 2vw; }
+.address-panel .dialog {
+  width: min(70rem, 100%); max-height: 96vh; padding: 1.1rem 1.5rem 1.3rem;
+  padding-bottom: max(1.3rem, env(safe-area-inset-bottom)); border-bottom: 0; border-radius: 1.25rem 1.25rem 0 0;
+  --key-height: 3.05rem;
+}
+.address-compose { display: flex; align-items: stretch; gap: .55rem; }
+.address-compose .dialog-input { flex: 1; padding: .78rem .9rem; background: #1d3b3e; font-size: 1.15rem; }
+.voice-key {
+  background: #315556; color: #e2fff7; padding: .38rem .8rem;
+  display: flex; align-items: center; gap: .48rem; white-space: nowrap;
+}
+.voice-key [data-icon] svg { width: 1.22rem; height: 1.22rem; }
+.voice-key[aria-pressed="true"] { background: #a1ffe7; color: #153739; }
+.voice-status { color: #c6e7e1; font-size: .79rem; margin: .52rem 0 0; }
 .dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .95rem; }
 .dialog h2 { margin: 0; font-size: 1.38rem; font-weight: 620; }
 .field { display: flex; align-items: center; gap: .6rem; margin: .55rem 0; color: var(--muted); }
@@ -96,12 +111,32 @@ button:disabled { opacity: .35; cursor: default; }
 .list { display: grid; gap: .36rem; margin-top: .75rem; }
 .list-row { display: flex; align-items: center; gap: .38rem; }
 .list-row .list-main { flex: 1; text-align: left; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.key-grid { display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); gap: .28rem; margin-top: .8rem; }
-.key-grid button { background: #294d50; padding: .38rem .06rem; }
-.key-controls { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .28rem; }
+.tv-keyboard { margin-top: .9rem; }
+.keyboard-bar, .keyboard-modes, .key-footer { display: flex; align-items: stretch; gap: .42rem; }
+.keyboard-bar { justify-content: space-between; margin-bottom: .48rem; }
+.keyboard-layouts { display: flex; flex-wrap: wrap; gap: .42rem; margin: 0 0 .58rem; }
+.keyboard-surface { display: grid; grid-template-columns: minmax(0, 1fr) 6.4rem; gap: .48rem; }
+.key-grid { display: grid; gap: .38rem; align-content: start; }
+.key-row { display: flex; justify-content: center; gap: .38rem; --key-width: calc((100% - (var(--key-columns) - 1) * .38rem) / var(--key-columns)); }
+.key-rail { display: grid; grid-auto-rows: var(--key-height, 2.45rem); align-content: start; gap: .38rem; }
+.tv-keyboard button { background: #29494b; min-height: var(--key-height, 2.45rem); font-size: .88rem; padding: .25rem .42rem; }
+.key-grid button { flex: 0 0 var(--key-width); min-width: 0; color: #f0fbf8; background: #244447; font-size: 1.17rem; padding: .2rem .03rem; }
+.keyboard-modes button, .keyboard-layouts button, .layout-key { padding-inline: .7rem; }
+.tv-keyboard button[aria-pressed="true"] { color: #b6ffe9; background: #255957; box-shadow: inset 0 0 0 1px #6abfb2; }
+.tv-keyboard button:focus { background: #a1ffe7; color: #153739; box-shadow: none; }
+.key-footer { margin-top: .55rem; }
+.key-footer button { min-width: 2.5rem; }
+.key-footer .space-key { flex: 1; background: #315255; }
+.key-footer .key-submit { min-width: 6.4rem; background: #a1ffe7; color: #153739; font-weight: 700; }
 #status { position: fixed; z-index: 6; top: 5.1rem; right: 3.1vw; background: #162e32; padding: .6rem .8rem; border-radius: .6rem; max-width: 30rem; }
 @media (max-width: 950px) { .dashboard { width: 76vw; } }
 @media (max-width: 600px) {
   .dashboard { width: 88vw; margin-top: 5vh; }
   .clock { padding-top: max(17vh, 6rem); }
+  .address-panel .dialog { padding-inline: .85rem; }
+  .address-panel .dialog { --key-height: 2.85rem; }
+  .address-compose .voice-key > span:last-child { display: none; }
+  .keyboard-surface { grid-template-columns: minmax(0, 1fr); }
+  .key-row { gap: .2rem; --key-width: calc((100% - (var(--key-columns) - 1) * .2rem) / var(--key-columns)); }
+  .key-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

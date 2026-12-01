@@ -1,11 +1,57 @@
 "use strict";
 
 const languages = {
-  ru: { name: "Русский", locale: "ru-RU", keys: "йцукенгшщзхъфывапролджэячсмитьбюё" },
-  en: { name: "English", locale: "en-GB", keys: "qwertyuiopasdfghjklzxcvbnm" },
-  es: { name: "Español", locale: "es-ES", keys: "qwertyuiopasdfghjklñzxcvbnmáéíóúü¿¡" },
-  pl: { name: "Polski", locale: "pl-PL", keys: "qwertyuiopasdfghjklzxcvbnmąćęłńóśźż" },
-  tr: { name: "Türkçe", locale: "tr-TR", keys: "qwertyuıopğüasdfghjklşizxcvbnmöç" }
+  ru: { name: "Русский", locale: "ru-RU", rows: ["ЙЦУКЕНГШЩЗХЪ", "ФЫВАПРОЛДЖЭ", "ЯЧСМИТЬБЮЁ"] },
+  en: { name: "English", locale: "en-GB", rows: ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"] },
+  es: { name: "Español", locale: "es-ES", rows: ["QWERTYUIOP", "ASDFGHJKLÑ", "ZXCVBNM", "ÁÉÍÓÚÜ"] },
+  pl: { name: "Polski", locale: "pl-PL", rows: ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM", "ĄĆĘŁŃÓŚŹŻ"] },
+  tr: { name: "Türkçe", locale: "tr-TR", rows: ["QWERTYUIOPĞÜ", "ASDFGHJKLŞİ", "ZXCVBNMÖÇ"] }
+};
+
+const keyboardLabels = {
+  ru: { letters: "Буквы", symbols: "Цифры и символы", shift: "Регистр", clear: "Очистить", searchQuery: "Искать" },
+  en: { letters: "Letters", symbols: "Numbers and symbols", shift: "Shift", clear: "Clear all", searchQuery: "Search" },
+  es: { letters: "Letras", symbols: "Números y símbolos", shift: "Mayúsculas", clear: "Borrar todo", searchQuery: "Buscar" },
+  pl: { letters: "Litery", symbols: "Cyfry i symbole", shift: "Wielkość liter", clear: "Wyczyść", searchQuery: "Szukaj" },
+  tr: { letters: "Harfler", symbols: "Rakamlar ve simgeler", shift: "Büyük/küçük harf", clear: "Temizle", searchQuery: "Ara" }
+};
+
+const voiceLabels = {
+  ru: {
+    mic: "Микрофон", stop: "Остановить", listening: "Слушаю…", processing: "Распознаю речь…",
+    remote: "На системной клавиатуре удерживайте кнопку микрофона на пульте, говорите и отпустите её. Затем выберите «Готово».",
+    unavailable: "Голосовой ввод недоступен. Можно продолжить с экранной клавиатурой.",
+    denied: "Разрешите доступ к микрофону в браузере.", noSpeech: "Речь не распознана. Попробуйте ещё раз.",
+    keyboardUnavailable: "Системную клавиатуру открыть не удалось."
+  },
+  en: {
+    mic: "Microphone", stop: "Stop listening", listening: "Listening…", processing: "Recognizing speech…",
+    remote: "On the Samsung keyboard, hold the microphone button on the remote, speak, then release it. Select Done to return.",
+    unavailable: "Voice input is unavailable. You can continue with the on-screen keyboard.",
+    denied: "Allow microphone access in your browser.", noSpeech: "No speech was recognized. Try again.",
+    keyboardUnavailable: "Could not open the system keyboard."
+  },
+  es: {
+    mic: "Micrófono", stop: "Dejar de escuchar", listening: "Escuchando…", processing: "Reconociendo la voz…",
+    remote: "En el teclado Samsung, mantén pulsado el micrófono del mando, habla y suéltalo. Selecciona Listo para volver.",
+    unavailable: "La entrada por voz no está disponible. Puedes continuar con el teclado en pantalla.",
+    denied: "Permite el acceso al micrófono en el navegador.", noSpeech: "No se reconoció la voz. Inténtalo de nuevo.",
+    keyboardUnavailable: "No se pudo abrir el teclado del sistema."
+  },
+  pl: {
+    mic: "Mikrofon", stop: "Zatrzymaj", listening: "Słucham…", processing: "Rozpoznaję mowę…",
+    remote: "Na klawiaturze Samsung przytrzymaj przycisk mikrofonu na pilocie, mów, a potem go zwolnij. Wybierz Gotowe.",
+    unavailable: "Wprowadzanie głosowe jest niedostępne. Możesz użyć klawiatury ekranowej.",
+    denied: "Zezwól przeglądarce na dostęp do mikrofonu.", noSpeech: "Nie rozpoznano mowy. Spróbuj ponownie.",
+    keyboardUnavailable: "Nie udało się otworzyć klawiatury systemowej."
+  },
+  tr: {
+    mic: "Mikrofon", stop: "Dinlemeyi durdur", listening: "Dinleniyor…", processing: "Konuşma tanınıyor…",
+    remote: "Samsung klavyesinde kumandanın mikrofon düğmesini basılı tutup konuşun, sonra bırakın. Dönmek için Bitti’yi seçin.",
+    unavailable: "Sesli giriş kullanılamıyor. Ekran klavyesiyle devam edebilirsiniz.",
+    denied: "Tarayıcının mikrofona erişmesine izin verin.", noSpeech: "Konuşma algılanmadı. Tekrar deneyin.",
+    keyboardUnavailable: "Sistem klavyesi açılamadı."
+  }
 };
 
 const translations = {

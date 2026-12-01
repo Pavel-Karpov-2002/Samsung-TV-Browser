@@ -8,49 +8,6 @@ if (!Element.prototype.replaceChildren) {
   };
 }
 
-const translations = {
-  ru: {
-    folders: "Папки вкладок", newTab: "Новая вкладка", settings: "Настройки", back: "Назад",
-    forward: "Вперёд", reload: "Обновить", home: "Стартовая", addFavorite: "В избранное",
-    enterPage: "Перейти на страницу", fullscreen: "На весь экран", close: "Закрыть",
-    addressHint: "Введите запрос или адрес", favorites: "Избранное", add: "Добавить",
-    weather: "Выбрать город", weatherError: "Погода недоступна", edit: "Редактировать",
-    name: "Название", address: "Адрес", color: "Цвет", iconUrl: "URL иконки", save: "Сохранить",
-    remove: "Удалить", keyboard: "Клавиатура", open: "Открыть", invalid: "Проверьте адрес и название",
-    tileSize: "Размер плиток", iconSize: "Размер иконок", searchSize: "Размер строки поиска",
-    wallpaper: "Фоновая фотография", importImage: "Выбрать фото", custom: "Своя фотография",
-    coast: "Побережье", mountain: "Горный склон", solid: "Тёмный фон", language: "Язык",
-    engine: "Поисковик", small: "Маленький", medium: "Средний", large: "Большой",
-    city: "Город для погоды", find: "Найти", noCities: "Город не найден", wait: "Поиск…",
-    newFolder: "Название папки", saveFolder: "Сохранить открытые вкладки", noFolders: "Сохранённых папок пока нет",
-    tabLimit: "Открыто максимальное число вкладок (12)", openError: "Страница не загрузилась",
-    preview: "В предпросмотре сайт открывается в новой вкладке обычного браузера",
-    imageError: "Не удалось открыть фотографию", saved: "Сохранено", deleteTitle: "Удалить «{name}»?",
-    scroll: "Прокрутка", pageHint: "Стрелки — курсор · OK — клик · Назад — к панели",
-    storageError: "Изменения не удалось сохранить", chooseBackground: "Выбрать фон"
-  },
-  en: {
-    folders: "Tab folders", newTab: "New tab", settings: "Settings", back: "Back",
-    forward: "Forward", reload: "Reload", home: "Start page", addFavorite: "Add to favorites",
-    enterPage: "Focus web page", fullscreen: "Full screen", close: "Close",
-    addressHint: "Enter a search or address", favorites: "Favorites", add: "Add",
-    weather: "Choose a city", weatherError: "Weather unavailable", edit: "Edit",
-    name: "Name", address: "Address", color: "Color", iconUrl: "Icon URL", save: "Save",
-    remove: "Delete", keyboard: "Keyboard", open: "Open", invalid: "Check the address and name",
-    tileSize: "Tile size", iconSize: "Icon size", searchSize: "Search bar size",
-    wallpaper: "Background photo", importImage: "Choose photo", custom: "Custom photo",
-    coast: "Coast", mountain: "Mountainside", solid: "Dark background", language: "Language",
-    engine: "Search engine", small: "Small", medium: "Medium", large: "Large",
-    city: "Weather city", find: "Find", noCities: "City not found", wait: "Searching…",
-    newFolder: "Folder name", saveFolder: "Save open tabs", noFolders: "No saved folders yet",
-    tabLimit: "Maximum of 12 open tabs reached", openError: "Page failed to load",
-    preview: "The preview opens websites in a separate browser tab",
-    imageError: "Could not open the photo", saved: "Saved", deleteTitle: "Delete “{name}”?",
-    scroll: "Scroll", pageHint: "Arrows move · OK clicks · Back returns to toolbar",
-    storageError: "Could not save your changes", chooseBackground: "Choose background"
-  }
-};
-
 const paths = {
   folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
@@ -70,18 +27,8 @@ const paths = {
 };
 
 const defaults = [
-  ["YouTube", "https://www.youtube.com/", "#a52d3e", "video"],
-  ["Telegram", "https://web.telegram.org/", "#166480", "paper"],
-  ["Gmail", "https://mail.google.com/", "#955b2c", "mail"],
-  ["Яндекс Музыка", "https://music.yandex.ru/", "#4a496d", "music"],
-  ["Кинопоиск", "https://www.kinopoisk.ru/", "#9b492e", "video"],
-  ["Google Таблицы", "https://sheets.google.com/", "#236653", "sheet"],
-  ["Wikipedia", "https://www.wikipedia.org/", "#34484b", "W"],
-  ["Rutube", "https://rutube.ru/", "#28485e", "video"],
-  ["VK Видео", "https://vkvideo.ru/", "#265e99", "video"],
-  ["Иви", "https://www.ivi.ru/", "#7d315a", "И"],
-  ["Яндекс", "https://ya.ru/", "#704747", "Я"],
-  ["Google", "https://www.google.com/", "#427062", "G"]
+  { id: "default-0", name: "YouTube", url: "https://www.youtube.com/", color: "#a52d3e", icon: "video" },
+  { id: "default-2", name: "Gmail", url: "https://mail.google.com/", color: "#955b2c", icon: "mail" }
 ];
 
 const $ = id => document.getElementById(id);
@@ -95,6 +42,8 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const newTab = () => ({ id: uid(), url: "", title: "" });
 const engineUrls = { google: "https://www.google.com/search?q=", yandex: "https://ya.ru/search/?text=", duck: "https://duckduckgo.com/?q=" };
 const sizeKeys = ["small", "medium", "large"];
+const languageKeys = Object.keys(languages);
+const compactGrid = window.matchMedia("(max-width: 600px)");
 const isNative = () => typeof window.horizonBridge !== "undefined";
 const text = key => (translations[state.settings.lang] || translations.ru)[key] || key;
 const escapeKey = key => key === "Escape" || key === "Backspace";
@@ -106,10 +55,17 @@ const tvEvent = (cmd, value = "") => {
 function freshState() {
   const tab = newTab();
   return {
-    settings: { lang: "ru", engine: "yandex", tile: "medium", icon: "medium", search: "medium", background: "coast", city: null },
+    settings: {
+      lang: "ru", engine: "yandex", tile: "medium", icon: "medium", search: "medium",
+      columns: "2", rows: "2", pointerSpeed: "3", background: "coast", city: null
+    },
     tabs: [tab], active: tab.id, folders: [],
-    favorites: defaults.map((item, index) => ({ id: "default-" + index, name: item[0], url: item[1], color: item[2], icon: item[3] }))
+    favorites: defaults.slice()
   };
+}
+function numberSetting(value, max, fallback) {
+  const number = Number(value);
+  return Number.isInteger(number) && number >= 1 && number <= max ? String(number) : fallback;
 }
 function readState(serialized) {
   const initial = freshState();
@@ -117,10 +73,20 @@ function readState(serialized) {
     const saved = JSON.parse(serialized);
     if (!saved) return initial;
     const tabs = Array.isArray(saved.tabs) ? saved.tabs.filter(item => item && typeof item.id === "string").slice(0, 12) : [];
+    const settings = { ...initial.settings, ...saved.settings };
+    if (!languageKeys.includes(settings.lang)) settings.lang = initial.settings.lang;
+    for (const [key, max] of [["columns", 8], ["rows", 5], ["pointerSpeed", 5]]) {
+      settings[key] = numberSetting(settings[key], max, initial.settings[key]);
+    }
+    // In 0.1.0, editing a preinstalled tile added an iconUrl property, even if empty.
+    const previousDefaults = /^default-(?:1|[3-9]|1[01])$/;
     return {
-      settings: Object.assign(initial.settings, saved.settings),
+      settings,
       tabs: tabs.length ? tabs : initial.tabs, active: saved.active,
-      favorites: Array.isArray(saved.favorites) ? saved.favorites : initial.favorites,
+      favorites: Array.isArray(saved.favorites)
+        ? saved.favorites.filter(item => item && typeof item === "object"
+          && (!previousDefaults.test(item.id) || "iconUrl" in item))
+        : initial.favorites,
       folders: Array.isArray(saved.folders) ? saved.folders : []
     };
   } catch (_) { return initial; }
@@ -136,6 +102,7 @@ let pageForward = false;
 let pageError = false;
 let storageTimer;
 let weatherChecked = 0;
+let tilePage = 0;
 const missingFavicons = new Set();
 
 function save() {
@@ -248,9 +215,19 @@ function renderTabs() {
   else if (selected) selected.scrollIntoView({ block: "nearest", inline: "nearest" });
   renderAddress();
 }
-function renderTiles() {
-  $("tiles").replaceChildren();
-  for (const item of state.favorites) {
+function renderTiles(showLastPage = false) {
+  const columns = Math.min(Number(state.settings.columns), compactGrid.matches ? 3 : 8);
+  const capacity = columns * Number(state.settings.rows);
+  const pages = Math.max(1, Math.ceil(state.favorites.length / capacity));
+  tilePage = showLastPage ? pages - 1 : Math.min(Math.max(0, tilePage), pages - 1);
+  $("favorites-grid").style.setProperty("--tile-columns", columns);
+  $("tile-pages").hidden = pages <= 1;
+  $("tile-page-number").textContent = (tilePage + 1) + " / " + pages;
+  $("previous-tiles").disabled = tilePage === 0;
+  $("next-tiles").disabled = tilePage === pages - 1;
+  const tiles = $("tiles");
+  tiles.replaceChildren();
+  for (const item of state.favorites.slice(tilePage * capacity, (tilePage + 1) * capacity)) {
     const tile = make("div", "tile editable");
     tile.style.backgroundColor = /^#[\da-f]{6}$/i.test(item.color) ? item.color : "#244a4b";
     const visit = button("", () => openAddress(item.url, false), "tile-main");
@@ -266,8 +243,13 @@ function renderTiles() {
     const edit = button("⋯", () => favoritePanel(item), "edit-tile");
     label(edit, text("edit") + " · " + item.name);
     tile.append(visit, edit);
-    $("tiles").append(tile);
+    tiles.append(tile);
   }
+}
+function changeTilePage(direction) {
+  tilePage += direction;
+  renderTiles();
+  ($("tiles").querySelector(".tile-main") || $("add-favorite")).focus();
 }
 function applySettings() {
   document.documentElement.lang = state.settings.lang;
@@ -291,7 +273,7 @@ function applySettings() {
 }
 function updateClock() {
   const now = new Date();
-  const locale = state.settings.lang === "en" ? "en-GB" : "ru-RU";
+  const locale = languages[state.settings.lang].locale;
   $("time").textContent = now.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false });
   $("date").textContent = now.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
 }
@@ -391,15 +373,23 @@ function keyboard(body, input, submit) {
     input.dispatchEvent(new Event("input", { bubbles: true }));
   }
   function draw() {
-    const keys = language === "ru" ? "йцукенгшщзхъфывапролджэячсмитьбюё" : "qwertyuiopasdfghjklzxcvbnm";
+    const current = languages[language];
+    const next = languageKeys[(languageKeys.indexOf(language) + 1) % languageKeys.length];
     grid.replaceChildren();
-    for (const letter of "1234567890-_" + keys + ".,:/@?&=#!%") {
-      const key = caps ? letter.toUpperCase() : letter;
+    for (const letter of "1234567890-_" + current.keys + ".,:/@?&=#!%") {
+      const key = caps ? letter.toLocaleUpperCase(current.locale) : letter;
       grid.append(button(key, () => insert(key), ""));
     }
-    const changeLang = button(language === "ru" ? "ABC" : "АБВ", () => { language = language === "ru" ? "en" : "ru"; draw(); grid.firstElementChild.focus(); }, "wide");
-    const capsKey = button("⇧", () => { caps = !caps; draw(); grid.firstElementChild.focus(); }, "wide");
-    grid.append(changeLang, capsKey, button("␣", () => insert(" "), "wide"), button("⌫", () => insert(null), "wide"));
+    const changeLang = button(language.toUpperCase(), () => { language = next; draw(); grid.querySelector(".layout-key").focus(); }, "layout-key");
+    label(changeLang, text("layout") + " · " + current.name + " → " + languages[next].name);
+    const capsKey = button("⇧", () => { caps = !caps; draw(); grid.firstElementChild.focus(); }, "");
+    const space = button("␣", () => insert(" "), "");
+    label(space, text("space"));
+    const erase = button("⌫", () => insert(null), "");
+    label(erase, text("erase"));
+    const controls = make("div", "key-controls");
+    controls.append(changeLang, capsKey, space, erase);
+    grid.append(controls);
   }
   const toggle = button(text("keyboard"), () => {
     grid.hidden = !grid.hidden;
@@ -506,10 +496,12 @@ function favoritePanel(item, pageUrl = "") {
     name.maxLength = 80;
     const url = field(body, text("address"), item ? item.url : pageUrl);
     const iconUrl = field(body, text("iconUrl"), item ? item.iconUrl || "" : activeTab().icon || "");
-    const color = field(body, text("color"), item ? item.color : "#236653", [
-      ["#236653", "●  Green"], ["#166480", "●  Blue"], ["#4a496d", "●  Violet"], ["#a52d3e", "●  Red"],
-      ["#955b2c", "●  Amber"], ["#34484b", "●  Graphite"], ["#7d315a", "●  Plum"]
-    ]);
+    const colors = [
+      ["#236653", "green"], ["#166480", "blue"], ["#4a496d", "violet"], ["#a52d3e", "red"],
+      ["#955b2c", "amber"], ["#34484b", "graphite"], ["#7d315a", "plum"]
+    ];
+    const color = field(body, text("color"), item ? item.color : "#236653",
+      colors.map(([value, name]) => [value, "● " + text(name)]));
     if (!color.value) color.value = "#236653";
     let writing = name;
     for (const input of [name, url, iconUrl]) input.addEventListener("focus", () => { writing = input; });
@@ -521,7 +513,7 @@ function favoritePanel(item, pageUrl = "") {
       const result = { id: item ? item.id : uid(), name: name.value.trim(), url: normalized, color: color.value,
         icon: item && item.icon, iconUrl: iconUrl.value.trim() ? normalize(iconUrl.value, false) : "" };
       state.favorites = item ? state.favorites.map(entry => entry.id === item.id ? result : entry) : state.favorites.concat(result);
-      save(); renderTiles(); hidePanel(); notify(text("saved"));
+      save(); renderTiles(!item); hidePanel(); notify(text("saved"));
     };
     const row = actions(body, button(text("save"), submit, "action primary"));
     const proxy = {
@@ -625,15 +617,29 @@ function settingsPanel() {
       input.onchange = () => {
         state.settings[key] = input.value;
         save(); applySettings();
-        if (key === "lang") { settingsPanel(); updateWeather(); }
+        if (key === "pointerSpeed") tvEvent("pointer-speed", input.value);
+        if (key === "lang") {
+          settingsPanel();
+          $("dialog-body").querySelector("select").focus();
+          updateWeather();
+        }
       };
     };
-    change("lang", "language", [["ru", "Русский"], ["en", "English"]]);
+    change("lang", "language", languageKeys.map(key => [key, languages[key].name]));
     change("engine", "engine", [["yandex", "Яндекс"], ["google", "Google"], ["duck", "DuckDuckGo"]]);
     const sizes = sizeKeys.map(size => [size, text(size)]);
     change("tile", "tileSize", sizes);
     change("icon", "iconSize", sizes);
     change("search", "searchSize", sizes);
+    const choicesUpTo = count => Array.from({ length: count }, (_, index) => {
+      const value = String(index + 1);
+      return [value, value];
+    });
+    change("columns", "tileColumns", choicesUpTo(8));
+    change("rows", "tileRows", choicesUpTo(5));
+    change("pointerSpeed", "cursorSpeed", choicesUpTo(5).map(([value]) => [
+      value, value + (value === "1" ? " · " + text("slower") : value === "5" ? " · " + text("faster") : "")
+    ]));
     const choices = ["coast", "mountain", "solid"];
     if (state.settings.photo) choices.push("custom");
     change("background", "wallpaper", choices.map(key => [key, text(key)]));
@@ -679,6 +685,7 @@ window.horizon = {
     state = readState(raw);
     if (!state.tabs.some(tab => tab.id === state.active)) state.active = state.tabs[0].id;
     applySettings(); updateWeather();
+    tvEvent("pointer-speed", state.settings.pointerSpeed);
     if (isNative()) selectTab(state.active, true);
     (getsPage ? $("address") : $("search")).focus();
   },
@@ -725,11 +732,13 @@ const clicks = {
   "search": addressPanel, "address": addressPanel, "settings": settingsPanel, "weather": weatherPanel,
   "folders": folderPanel, "add-tab": addTab, "close": () => hidePanel(),
   "add-favorite": () => favoritePanel(), "save-page": () => favoritePanel(null, activeTab().url),
+  "previous-tiles": () => changeTilePage(-1), "next-tiles": () => changeTilePage(1),
   "home": goHome, "back": () => tvEvent("back"), "forward": () => tvEvent("forward"),
   "reload": () => tvEvent("reload"), "enter-page": () => tvEvent("pointer"),
   "fullscreen": () => tvEvent("fullscreen")
 };
 Object.entries(clicks).forEach(([id, handler]) => { $(id).onclick = handler; });
+compactGrid.addEventListener("change", () => renderTiles());
 $("overlay").onclick = event => { if (event.target === $("overlay")) hidePanel(); };
 document.addEventListener("keydown", event => {
   const editing = ["INPUT", "SELECT"].includes(event.target.tagName);

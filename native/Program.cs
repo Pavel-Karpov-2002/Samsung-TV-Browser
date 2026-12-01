@@ -13,6 +13,7 @@ namespace Horizon
     {
         private const char Delimiter = '\u0001';
         private const int MaxStateLength = 2_500_000;
+        private static readonly double[] PointerSpeedFactors = { .55, .75, 1, 1.35, 1.7 };
         private Window window;
         private WebView toolbar;
         private WebView page;
@@ -38,6 +39,7 @@ namespace Horizon
         private string lastDirection;
         private int x;
         private int y;
+        private int pointerSpeed = 3;
 
         private string StatePath => Path.Combine(DirectoryInfo.Data, "browser-state.json");
 
@@ -297,6 +299,11 @@ namespace Horizon
                 case "pointer":
                     EnterPointer();
                     break;
+                case "pointer-speed":
+                    if (int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int speed)
+                        && speed >= 1 && speed <= PointerSpeedFactors.Length)
+                        pointerSpeed = speed;
+                    break;
                 case "fullscreen":
                     if (page != null)
                     {
@@ -400,7 +407,7 @@ namespace Horizon
             }
             if (!pointer || page == null) return;
             var area = page.Geometry;
-            int step = Math.Max(16, area.Width / 47);
+            int step = (int)Math.Round(Math.Max(16, area.Width / 47) * PointerSpeedFactors[pointerSpeed - 1]);
             var now = DateTime.UtcNow;
             if (key == lastDirection && (now - lastMove).TotalMilliseconds < 170) step *= 2;
             int scrollX = 0, scrollY = 0;

@@ -62,7 +62,11 @@ button:disabled { opacity: .35; cursor: default; }
 .favorites-head h1 { font-size: .93rem; margin: 0; font-weight: 650; text-shadow: 0 1px 5px #052222; }
 .add { display: flex; align-items: center; gap: .36rem; font-size: .76rem; padding: .32rem .62rem; background: #0d292aa8; }
 .add svg { width: .85rem; height: .85rem; }
-.tiles { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: .63rem; }
+.favorites-grid { width: min(100%, max(12rem, calc(var(--tile-columns, 2) * 9.83rem - .63rem))); margin: 0 auto; }
+.tiles { display: grid; grid-template-columns: repeat(var(--tile-columns, 2), minmax(0,1fr)); gap: .63rem; }
+.tile-pages { display: flex; align-items: center; justify-content: center; gap: .65rem; margin-top: .75rem; }
+.tile-pages .icon, #tile-page-number { background: #102629df; }
+#tile-page-number { border-radius: .6rem; padding: .3rem .6rem; font-variant-numeric: tabular-nums; }
 .tile { position: relative; min-width: 0; border-radius: .92rem; color: #f0fff9; background: #244a4b; box-shadow: 0 3px 14px #06161942; }
 .tile-main { padding: .6rem .45rem; height: var(--tile-height); width: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .46rem; border-radius: inherit; }
 .tile.editable .tile-main { padding-right: .65rem; padding-left: .65rem; }
@@ -94,11 +98,10 @@ button:disabled { opacity: .35; cursor: default; }
 .list-row .list-main { flex: 1; text-align: left; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .key-grid { display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); gap: .28rem; margin-top: .8rem; }
 .key-grid button { background: #294d50; padding: .38rem .06rem; }
-.key-grid .wide { grid-column: span 3; }
+.key-controls { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .28rem; }
 #status { position: fixed; z-index: 6; top: 5.1rem; right: 3.1vw; background: #162e32; padding: .6rem .8rem; border-radius: .6rem; max-width: 30rem; }
 @media (max-width: 950px) { .dashboard { width: 76vw; } }
 @media (max-width: 600px) {
   .dashboard { width: 88vw; margin-top: 5vh; }
-  .tiles { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .clock { padding-top: max(17vh, 6rem); }
 }

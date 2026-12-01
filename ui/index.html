@@ -6,6 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; connect-src https://geocoding-api.open-meteo.com https://api.open-meteo.com; object-src 'none'; form-action 'none'">
   <title>Горизонт</title>
   <link rel="stylesheet" href="style.css">
+  <script defer src="i18n.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -34,8 +35,15 @@
     </div>
     <div class="dashboard">
       <button id="search" class="search"><span data-icon="search"></span><span data-text="addressHint"></span><span class="search-enter" data-icon="forward"></span></button>
-      <div class="favorites-head"><h1 data-text="favorites"></h1><button id="add-favorite" class="add"><span data-icon="plus"></span><span data-text="add"></span></button></div>
-      <div id="tiles" class="tiles"></div>
+      <section id="favorites-grid" class="favorites-grid" aria-labelledby="favorites-title">
+        <div class="favorites-head"><h1 id="favorites-title" data-text="favorites"></h1><button id="add-favorite" class="add"><span data-icon="plus"></span><span data-text="add"></span></button></div>
+        <div id="tiles" class="tiles"></div>
+        <div id="tile-pages" class="tile-pages" hidden>
+          <button id="previous-tiles" class="icon" data-icon="back" data-label="previousTiles"></button>
+          <span id="tile-page-number" aria-live="polite"></span>
+          <button id="next-tiles" class="icon" data-icon="forward" data-label="nextTiles"></button>
+        </div>
+      </section>
     </div>
   </main>
   <div id="status" role="status" hidden></div>

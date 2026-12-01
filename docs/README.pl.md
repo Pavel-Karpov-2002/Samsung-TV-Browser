@@ -32,18 +32,27 @@ Strony działają w natywnym WebView Tizen jako strony najwyższego poziomu. Int
 
 Horizon przechowuje w pamięci jedną stronę. Zmiana karty usuwa poprzednią stronę z pamięci i zatrzymuje jej film. Powrót wczytuje zapisany adres. Pozycja przewijania, niezapisany tekst i pozycja odtwarzania zależą od tego, co odtworzy witryna. Odtwarzanie korzysta z mechanizmów multimedialnych telewizora. Rozdzielczość, kodeki i DRM zależą od witryny oraz oprogramowania telewizora.
 
-## Kompilacja i instalacja
+## Pobieranie i instalacja
+
+Pobierz gotowy pakiet TPK z GitHub Releases. Instalacja nie wymaga kompilowania projektu. [Pobierz Horizon 0.2.1 (.tpk)](https://github.com/Pavel-Karpov-2002/Samsung-TV-Browser/releases/download/v0.2.1/Horizon-0.2.1.tpk)
+
+Aby zainstalować aplikację, włącz tryb deweloperski i utwórz profil podpisywania Samsung z identyfikatorem telewizora. Podpisz pobrany plik tym profilem i zainstaluj go na zgodnym telewizorze. Poniższe polecenia wykorzystują narzędzia Tizen SDK.
+
+```powershell
+tz pack -b Horizon-0.2.1.tpk -o Horizon-0.2.1-signed.tpk -t tpk -s PROFILE_NAME -p PATH_TO_PROFILES_XML
+sdb connect TV_IP:26101
+sdb install Horizon-0.2.1-signed.tpk
+```
+
+## Kompilacja z kodu źródłowego
 
 Na Windows z .NET Core SDK 3.1 i Tizen Studio:
 
 ```powershell
 dotnet build native/Horizon.csproj -c Release /p:TizenCreateTpkOnBuild=true
-tz pack -b native/bin/Release/tizen60/org.horizon.tvbrowser-0.2.1.tpk -o Horizon-0.2.1.tpk -t tpk -s PROFILE_NAME -p PATH_TO_PROFILES_XML
-sdb connect TV_IP:26101
-sdb install Horizon-0.2.1.tpk
 ```
 
-Aby zainstalować aplikację na telewizorze, włącz tryb deweloperski i użyj profilu podpisywania Samsung z identyfikatorem telewizora. Podpisz pakiet lokalnie.
+Podpisz i zainstaluj utworzony TPK poleceniami z poprzedniej sekcji.
 
 Aby uruchomić podgląd na komputerze, otwórz `ui/index.html`. Strony otwierają się w osobnej karcie. Klawiaturę systemową, dyktowanie, zgodność stron i wideo sprawdź na telewizorze.
 

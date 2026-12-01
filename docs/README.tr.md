@@ -32,18 +32,27 @@ Web siteleri Tizen’in yerel WebView bileşeninde üst düzey sayfalar olarak a
 
 Horizon bellekte tek bir site tutar. Sekme değiştiğinde önceki sayfa bellekten çıkar ve videosu durur. Geri döndüğünüzde kayıtlı adres yeniden yüklenir. Kaydırma konumu, kaydedilmemiş metin ve oynatma konumu sitenin neyi geri yüklediğine bağlıdır. Oynatma TV’nin medya altyapısını kullanır. Çözünürlük, kodek ve DRM desteği siteye ve TV yazılımına bağlıdır.
 
-## Derleme ve kurulum
+## İndirme ve kurulum
+
+Hazır TPK paketini GitHub Releases sayfasından indirin. Kurulum için projeyi derlemeniz gerekmez. [Horizon 0.2.1 paketini indir (.tpk)](https://github.com/Pavel-Karpov-2002/Samsung-TV-Browser/releases/download/v0.2.1/Horizon-0.2.1.tpk)
+
+Kurulum için geliştirici modunu etkinleştirin ve TV’nizin kimliğini içeren bir Samsung imza profili oluşturun. İndirdiğiniz dosyayı bu profille yeniden imzalayın ve uyumlu TV’ye kurun. Aşağıdaki komutlar Tizen SDK araçlarını kullanır.
+
+```powershell
+tz pack -b Horizon-0.2.1.tpk -o Horizon-0.2.1-signed.tpk -t tpk -s PROFILE_NAME -p PATH_TO_PROFILES_XML
+sdb connect TV_IP:26101
+sdb install Horizon-0.2.1-signed.tpk
+```
+
+## Kaynak koddan derleme
 
 Windows’ta .NET Core SDK 3.1 ve Tizen Studio ile:
 
 ```powershell
 dotnet build native/Horizon.csproj -c Release /p:TizenCreateTpkOnBuild=true
-tz pack -b native/bin/Release/tizen60/org.horizon.tvbrowser-0.2.1.tpk -o Horizon-0.2.1.tpk -t tpk -s PROFILE_NAME -p PATH_TO_PROFILES_XML
-sdb connect TV_IP:26101
-sdb install Horizon-0.2.1.tpk
 ```
 
-Fiziksel TV’ye kurulum için geliştirici modu ve TV’nin kimliğini içeren Samsung imzalama profili gerekir. Paketi yerel olarak imzalayın.
+Derlenen TPK paketini yukarıdaki komutlarla imzalayıp kurun.
 
 Bilgisayarda önizlemek için `ui/index.html` dosyasını açın. Siteler masaüstü tarayıcısında ayrı bir sekmede açılır. Sistem klavyesini, dikteyi, site uyumluluğunu ve video oynatmayı fiziksel bir TV’de doğrulayın.
 

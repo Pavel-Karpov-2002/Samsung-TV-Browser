@@ -32,18 +32,27 @@ Los sitios se cargan como páginas de nivel superior en el WebView nativo de Tiz
 
 Horizon mantiene un solo sitio en memoria. Al cambiar de pestaña, libera la página anterior y detiene su vídeo. Al volver, carga la dirección guardada. La posición de desplazamiento, el texto sin guardar y el punto de reproducción dependen del sitio. La reproducción usa el sistema multimedia del televisor. La resolución, los códecs y el DRM dependen del sitio y del firmware.
 
-## Compilación e instalación
+## Descarga e instalación
+
+Descarga el TPK precompilado desde GitHub Releases. Puedes instalarlo sin compilar el proyecto. [Descargar Horizon 0.2.1 (.tpk)](https://github.com/Pavel-Karpov-2002/Samsung-TV-Browser/releases/download/v0.2.1/Horizon-0.2.1.tpk)
+
+Para instalarlo, activa el modo de desarrollador y crea un perfil de firma de Samsung que incluya el identificador de tu TV. Vuelve a firmar el archivo descargado con ese perfil e instálalo en un televisor compatible. Los comandos usan las herramientas de Tizen SDK.
+
+```powershell
+tz pack -b Horizon-0.2.1.tpk -o Horizon-0.2.1-signed.tpk -t tpk -s PROFILE_NAME -p PATH_TO_PROFILES_XML
+sdb connect TV_IP:26101
+sdb install Horizon-0.2.1-signed.tpk
+```
+
+## Compilación desde el código fuente
 
 En Windows con .NET Core SDK 3.1 y Tizen Studio:
 
 ```powershell
 dotnet build native/Horizon.csproj -c Release /p:TizenCreateTpkOnBuild=true
-tz pack -b native/bin/Release/tizen60/org.horizon.tvbrowser-0.2.1.tpk -o Horizon-0.2.1.tpk -t tpk -s PROFILE_NAME -p PATH_TO_PROFILES_XML
-sdb connect TV_IP:26101
-sdb install Horizon-0.2.1.tpk
 ```
 
-Para instalar en un televisor físico, activa el modo de desarrollador y usa un perfil de firma de Samsung que incluya el identificador del dispositivo. Firma el paquete localmente.
+Firma e instala el TPK generado con los comandos del apartado anterior.
 
 Abre `ui/index.html` en un ordenador para ver la interfaz. Los sitios se abren en otra pestaña de escritorio. Comprueba en un televisor real el teclado del sistema, el dictado, la compatibilidad con los sitios y la reproducción de vídeo.
 

@@ -32,18 +32,27 @@ Websites load as top-level pages in Tizen’s native WebView. The browser interf
 
 Horizon keeps one website in memory. When you switch tabs, it releases the previous page and stops its video. Returning to a tab reloads its saved address. Scroll position, unsaved text, and playback position depend on what the website restores. Playback uses the TV’s media stack. Resolution, codec support, and DRM depend on the site and TV firmware.
 
-## Build and install
+## Download and install
+
+Download the prebuilt TPK from GitHub Releases. You can install it without compiling the project. [Download Horizon 0.2.1 (.tpk)](https://github.com/Pavel-Karpov-2002/Samsung-TV-Browser/releases/download/v0.2.1/Horizon-0.2.1.tpk)
+
+For sideloading, enable Developer Mode and create a Samsung signing profile that includes your TV’s device ID. Re-sign the downloaded file with that profile, then install it on a compatible TV. The commands below use the Tizen SDK tools.
+
+```powershell
+tz pack -b Horizon-0.2.1.tpk -o Horizon-0.2.1-signed.tpk -t tpk -s PROFILE_NAME -p PATH_TO_PROFILES_XML
+sdb connect TV_IP:26101
+sdb install Horizon-0.2.1-signed.tpk
+```
+
+## Build from source
 
 On Windows with .NET Core SDK 3.1 and Tizen Studio:
 
 ```powershell
 dotnet build native/Horizon.csproj -c Release /p:TizenCreateTpkOnBuild=true
-tz pack -b native/bin/Release/tizen60/org.horizon.tvbrowser-0.2.1.tpk -o Horizon-0.2.1.tpk -t tpk -s PROFILE_NAME -p PATH_TO_PROFILES_XML
-sdb connect TV_IP:26101
-sdb install Horizon-0.2.1.tpk
 ```
 
-Installing on a physical TV requires Developer Mode and a Samsung signing profile that includes the TV’s device ID. Sign the package locally.
+Sign and install the generated TPK using the commands above.
 
 Open `ui/index.html` on a computer to preview the interface. Sites open in a separate desktop browser tab. Use a physical TV to verify the system keyboard, Smart Remote dictation, website compatibility, and video playback.
 

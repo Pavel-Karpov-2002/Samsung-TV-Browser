@@ -25,6 +25,7 @@ Dört görüntü de masaüstü önizlemesinden alınmıştır. Klavye görüntü
 - Klasör düğmesi sekme gruplarını kaydeder ve geri açar. Sekmeler, klasörler, favoriler ve ayarlar uygulamada saklanır.
 - Başlangıç sayfasında YouTube ve Gmail bulunur. 1–8 sütun, 1–5 satır ve beş işaretçi hızından birini seçebilirsiniz. Sığmayan kutucuklar sonraki sayfalarda görünür.
 - Ayarlardan arayüz dilini, arama motorunu, hava durumu şehrini, arka planı ve öğe boyutlarını değiştirebilirsiniz. Kendi fotoğrafınız için TV’nin dosya seçicisi gerekir. Arayüz İngilizce, Rusça, İspanyolca, Lehçe ve Türkçedir.
+- Reklam engelleme varsayılan olarak açıktır. **Ayarlar → Reklam engelleme** üzerinden değiştirilebilir. TV ağ isteklerini yakalamayı destekliyorsa filtre bilinen reklam adreslerine giden istekleri engeller ve yaygın reklam alanlarını gizler. Video akışındaki reklamlar görünebilir. Daha önce engellenen istekleri yeniden denemek için sayfayı yenileyin.
 
 ## Web siteleri ve video
 
@@ -34,14 +35,14 @@ Horizon bellekte tek bir site tutar. Sekme değiştiğinde önceki sayfa bellekt
 
 ## İndirme ve kurulum
 
-Hazır TPK paketini GitHub Releases sayfasından indirin. Kurulum için projeyi derlemeniz gerekmez. [Horizon 0.2.1 paketini indir (.tpk)](https://github.com/Pavel-Karpov-2002/Samsung-TV-Browser/releases/download/v0.2.1/Horizon-0.2.1.tpk)
+Hazır TPK paketini GitHub Releases sayfasından indirin. Kurulum için projeyi derlemeniz gerekmez. [Horizon 0.2.2 paketini indir (.tpk)](https://github.com/Pavel-Karpov-2002/Samsung-TV-Browser/releases/download/v0.2.2/Horizon-0.2.2.tpk)
 
 Kurulum için geliştirici modunu etkinleştirin ve TV’nizin kimliğini içeren bir Samsung imza profili oluşturun. İndirdiğiniz dosyayı bu profille yeniden imzalayın ve uyumlu TV’ye kurun. Aşağıdaki komutlar Tizen SDK araçlarını kullanır.
 
 ```powershell
-tz pack -b Horizon-0.2.1.tpk -o Horizon-0.2.1-signed.tpk -t tpk -s PROFILE_NAME -p PATH_TO_PROFILES_XML
+tz pack -b Horizon-0.2.2.tpk -o Horizon-0.2.2-signed.tpk -t tpk -s PROFILE_NAME -p PATH_TO_PROFILES_XML
 sdb connect TV_IP:26101
-sdb install Horizon-0.2.1-signed.tpk
+sdb install Horizon-0.2.2-signed.tpk
 ```
 
 ## Kaynak koddan derleme

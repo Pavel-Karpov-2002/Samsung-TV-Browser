@@ -42,6 +42,7 @@ namespace Horizon
         private int pointerSpeed = 3;
         private Entry editEntry;
         private string editRequest;
+        private AdBlocker adBlocker;
 
         private string StatePath => Path.Combine(DirectoryInfo.Data, "browser-state.json");
 
@@ -57,6 +58,7 @@ namespace Horizon
         {
             base.OnCreate();
             if (Chromium.Initialize() <= 0) throw new InvalidOperationException("Tizen WebView initialization failed");
+            adBlocker = new AdBlocker();
             window = new Window("Horizon") { AvailableRotations = DisplayRotation.Degree_0 };
             window.Show();
             window.Active();
@@ -124,6 +126,7 @@ namespace Horizon
                 tab = id;
                 var view = CreateView();
                 page = view;
+                adBlocker.Attach(view);
                 view.GetSettings().ScriptsCanOpenWindows = false;
                 var context = view.GetContext();
                 if (context != null)
@@ -138,6 +141,11 @@ namespace Horizon
                 }
                 view.NavigationPolicyDecideRequested += (sender, args) =>
                 {
+                    if (adBlocker.Enabled && !args.IsMainFrame() && AdBlocker.ShouldBlock(args.Url))
+                    {
+                        args.Ignore();
+                        return;
+                    }
                     // The internal toolbar and its privileged bridge live in another view.
                     if (!args.IsMainFrame() || IsSite(args.Url) || args.Url == "about:blank") args.Use();
                     else args.Ignore();
@@ -152,7 +160,11 @@ namespace Horizon
                 view.LoadStarted += (sender, args) => failed = false;
                 view.UrlChanged += (sender, args) => ReportPage(view, args.GetAsString());
                 view.TitleChanged += (sender, args) => ReportPage(view, view.Url);
-                view.LoadFinished += (sender, args) => ReportPage(view, view.Url);
+                view.LoadFinished += (sender, args) =>
+                {
+                    if (view == page && adBlocker.Enabled) adBlocker.ApplyPageStyles(view);
+                    ReportPage(view, view.Url);
+                };
                 view.LoadError += (sender, args) =>
                 {
                     if (view != page || (int)args.Code == -3) return;
@@ -186,6 +198,7 @@ namespace Horizon
             requestedUrl = lastPageReport = pageOrigin = pageIcon = null;
             HideCursor();
             if (previous == null) return;
+            adBlocker.Detach();
             NativeInput.StopWatchingFullscreen();
             previous.Hide();
             previous.StopLoading();
@@ -318,6 +331,9 @@ namespace Horizon
                     if (int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int speed)
                         && speed >= 1 && speed <= PointerSpeedFactors.Length)
                         pointerSpeed = speed;
+                    break;
+                case "ad-block":
+                    if (value == "on" || value == "off") adBlocker.SetEnabled(value == "on", page);
                     break;
                 case "fullscreen":
                     if (page != null)
@@ -574,8 +590,10 @@ namespace Horizon
         private static EvasCallback onLeave;
         private static IntPtr watchedView;
         private static uint timestamp;
+        private static IntPtr chromiumLibrary;
 
         [DllImport("libdl.so.2")] private static extern IntPtr dlopen(string path, int mode);
+        [DllImport("libdl.so.2")] private static extern IntPtr dlsym(IntPtr library, string symbol);
         [DllImport("libevas.so.1")] private static extern IntPtr evas_object_evas_get(IntPtr obj);
         [DllImport("libevas.so.1")] private static extern void evas_event_feed_mouse_in(IntPtr canvas, uint time, IntPtr data);
         [DllImport("libevas.so.1")] private static extern void evas_event_feed_mouse_move(IntPtr canvas, int x, int y, uint time, IntPtr data);
@@ -587,8 +605,15 @@ namespace Horizon
         {
             foreach (string path in new[] { "/usr/lib/libchromium-ewk.so", "/lib/libchromium-ewk.so", "/usr/lib/libchromium-ewk.so.0" })
             {
-                if (dlopen(path, 2 | 0x100) != IntPtr.Zero) return;
+                chromiumLibrary = dlopen(path, 2 | 0x100);
+                if (chromiumLibrary != IntPtr.Zero) return;
             }
+        }
+
+        internal static T GetChromiumExport<T>(string symbol) where T : Delegate
+        {
+            var export = dlsym(chromiumLibrary, symbol);
+            return export == IntPtr.Zero ? null : Marshal.GetDelegateForFunctionPointer<T>(export);
         }
 
         public static void Click(WebView view, int x, int y)

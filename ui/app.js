@@ -58,7 +58,7 @@ function freshState() {
   return {
     settings: {
       lang: "ru", engine: "yandex", tile: "medium", icon: "medium", search: "medium",
-      columns: "2", rows: "2", pointerSpeed: "3", background: "coast", city: null
+      columns: "2", rows: "2", pointerSpeed: "3", adBlock: "on", background: "coast", city: null
     },
     tabs: [tab], active: tab.id, folders: [],
     favorites: defaults.slice()
@@ -76,6 +76,7 @@ function readState(serialized) {
     const tabs = Array.isArray(saved.tabs) ? saved.tabs.filter(item => item && typeof item.id === "string").slice(0, 12) : [];
     const settings = { ...initial.settings, ...saved.settings };
     if (!languageKeys.includes(settings.lang)) settings.lang = initial.settings.lang;
+    if (settings.adBlock !== "off") settings.adBlock = "on";
     for (const [key, max] of [["columns", 8], ["rows", 5], ["pointerSpeed", 5]]) {
       settings[key] = numberSetting(settings[key], max, initial.settings[key]);
     }
@@ -855,6 +856,7 @@ function settingsPanel() {
         state.settings[key] = input.value;
         save(); applySettings();
         if (key === "pointerSpeed") tvEvent("pointer-speed", input.value);
+        if (key === "adBlock") tvEvent("ad-block", input.value);
         if (key === "lang") {
           settingsPanel();
           $("dialog-body").querySelector("select").focus();
@@ -877,6 +879,7 @@ function settingsPanel() {
     change("pointerSpeed", "cursorSpeed", choicesUpTo(5).map(([value]) => [
       value, value + (value === "1" ? " · " + text("slower") : value === "5" ? " · " + text("faster") : "")
     ]));
+    change("adBlock", "adBlock", [["on", text("enabled")], ["off", text("disabled")]]);
     const choices = ["coast", "mountain", "solid"];
     if (state.settings.photo) choices.push("custom");
     change("background", "wallpaper", choices.map(key => [key, text(key)]));
@@ -924,6 +927,7 @@ window.horizon = {
     if (!state.tabs.some(tab => tab.id === state.active)) state.active = state.tabs[0].id;
     applySettings(); updateWeather();
     tvEvent("pointer-speed", state.settings.pointerSpeed);
+    tvEvent("ad-block", state.settings.adBlock);
     if (isNative()) selectTab(state.active, true);
     (getsPage ? $("address") : $("search")).focus();
   },

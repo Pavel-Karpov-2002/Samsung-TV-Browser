@@ -76,7 +76,8 @@ const translations = {
     cursorSpeed: "Скорость курсора мыши", slower: "Медленнее", faster: "Быстрее", previousTiles: "Предыдущая страница плиток",
     nextTiles: "Следующая страница плиток", layout: "Раскладка", space: "Пробел", erase: "Стереть символ",
     green: "Зелёный", blue: "Синий", violet: "Фиолетовый", red: "Красный",
-    amber: "Янтарный", graphite: "Графитовый", plum: "Сливовый"
+    amber: "Янтарный", graphite: "Графитовый", plum: "Сливовый",
+    adBlock: "Блокировка рекламы", enabled: "Включена", disabled: "Выключена"
   },
   en: {
     folders: "Tab folders", newTab: "New tab", settings: "Settings", back: "Back",
@@ -99,7 +100,8 @@ const translations = {
     cursorSpeed: "Pointer speed", slower: "Slower", faster: "Faster", previousTiles: "Previous tile page",
     nextTiles: "Next tile page", layout: "Layout", space: "Space", erase: "Delete character",
     green: "Green", blue: "Blue", violet: "Violet", red: "Red",
-    amber: "Amber", graphite: "Graphite", plum: "Plum"
+    amber: "Amber", graphite: "Graphite", plum: "Plum",
+    adBlock: "Ad blocking", enabled: "On", disabled: "Off"
   },
   es: {
     folders: "Carpetas de pestañas", newTab: "Nueva pestaña", settings: "Ajustes", back: "Atrás",
@@ -122,7 +124,8 @@ const translations = {
     cursorSpeed: "Velocidad del puntero", slower: "Más lento", faster: "Más rápido", previousTiles: "Página anterior de fichas",
     nextTiles: "Página siguiente de fichas", layout: "Distribución", space: "Espacio", erase: "Borrar carácter",
     green: "Verde", blue: "Azul", violet: "Violeta", red: "Rojo",
-    amber: "Ámbar", graphite: "Grafito", plum: "Ciruela"
+    amber: "Ámbar", graphite: "Grafito", plum: "Ciruela",
+    adBlock: "Bloqueo de anuncios", enabled: "Activado", disabled: "Desactivado"
   },
   pl: {
     folders: "Foldery kart", newTab: "Nowa karta", settings: "Ustawienia", back: "Wstecz",
@@ -145,7 +148,8 @@ const translations = {
     cursorSpeed: "Szybkość kursora", slower: "Wolniej", faster: "Szybciej", previousTiles: "Poprzednia strona kafelków",
     nextTiles: "Następna strona kafelków", layout: "Układ klawiatury", space: "Spacja", erase: "Usuń znak",
     green: "Zielony", blue: "Niebieski", violet: "Fioletowy", red: "Czerwony",
-    amber: "Bursztynowy", graphite: "Grafitowy", plum: "Śliwkowy"
+    amber: "Bursztynowy", graphite: "Grafitowy", plum: "Śliwkowy",
+    adBlock: "Blokowanie reklam", enabled: "Włączone", disabled: "Wyłączone"
   },
   tr: {
     folders: "Sekme klasörleri", newTab: "Yeni sekme", settings: "Ayarlar", back: "Geri",
@@ -168,6 +172,7 @@ const translations = {
     cursorSpeed: "İşaretçi hızı", slower: "Daha yavaş", faster: "Daha hızlı", previousTiles: "Önceki kutucuk sayfası",
     nextTiles: "Sonraki kutucuk sayfası", layout: "Klavye düzeni", space: "Boşluk", erase: "Karakteri sil",
     green: "Yeşil", blue: "Mavi", violet: "Mor", red: "Kırmızı",
-    amber: "Kehribar", graphite: "Grafit", plum: "Erik moru"
+    amber: "Kehribar", graphite: "Grafit", plum: "Erik moru",
+    adBlock: "Reklam engelleme", enabled: "Açık", disabled: "Kapalı"
   }
 };

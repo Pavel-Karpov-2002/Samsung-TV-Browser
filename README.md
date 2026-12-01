@@ -25,6 +25,7 @@ All four images are desktop previews. The keyboard image shows Horizon’s deskt
 - Use the folder button to save and reopen sets of tabs. Tabs, folders, favorites, and settings are stored in the app.
 - The start page begins with YouTube and Gmail. You can edit tiles and choose 1–8 columns, 1–5 rows, and one of five pointer speeds. Extra tiles appear on additional pages.
 - Settings also cover the interface language, search engine, weather city, background, and element sizes. Custom photos use the TV’s file picker where available. Horizon’s interface supports English, Russian, Spanish, Polish, and Turkish.
+- Ad blocking starts enabled. Use **Settings → Ad blocking** to switch it off or back on. It filters known advertising endpoints when the TV supports network interception and hides common ad slots. In-stream ads may still appear. Reload the page to retry requests that were already blocked.
 
 ## Websites and video
 
@@ -34,14 +35,14 @@ Horizon keeps one website in memory. When you switch tabs, it releases the previ
 
 ## Download and install
 
-Download the prebuilt TPK from GitHub Releases. You can install it without compiling the project. [Download Horizon 0.2.1 (.tpk)](https://github.com/Pavel-Karpov-2002/Samsung-TV-Browser/releases/download/v0.2.1/Horizon-0.2.1.tpk)
+Download the prebuilt TPK from GitHub Releases. You can install it without compiling the project. [Download Horizon 0.2.2 (.tpk)](https://github.com/Pavel-Karpov-2002/Samsung-TV-Browser/releases/download/v0.2.2/Horizon-0.2.2.tpk)
 
 For sideloading, enable Developer Mode and create a Samsung signing profile that includes your TV’s device ID. Re-sign the downloaded file with that profile, then install it on a compatible TV. The commands below use the Tizen SDK tools.
 
 ```powershell
-tz pack -b Horizon-0.2.1.tpk -o Horizon-0.2.1-signed.tpk -t tpk -s PROFILE_NAME -p PATH_TO_PROFILES_XML
+tz pack -b Horizon-0.2.2.tpk -o Horizon-0.2.2-signed.tpk -t tpk -s PROFILE_NAME -p PATH_TO_PROFILES_XML
 sdb connect TV_IP:26101
-sdb install Horizon-0.2.1-signed.tpk
+sdb install Horizon-0.2.2-signed.tpk
 ```
 
 ## Build from source

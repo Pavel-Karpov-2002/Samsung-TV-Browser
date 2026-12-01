@@ -25,6 +25,7 @@ Wszystkie zrzuty pochodzą z podglądu na komputerze. Trzeci przedstawia klawiat
 - Przycisk folderu zapisuje i ponownie otwiera zestawy kart. Aplikacja zapisuje karty, foldery, ulubione i ustawienia.
 - Na stronie startowej są YouTube i Gmail. Możesz wybrać 1–8 kolumn, 1–5 wierszy i jeden z pięciu poziomów szybkości kursora. Dodatkowe kafelki trafiają na kolejne strony.
 - W ustawieniach można zmienić język, wyszukiwarkę, miasto prognozy pogody, tło i rozmiary elementów. Własne zdjęcia wymagają systemowego wyboru plików. Interfejs obsługuje angielski, rosyjski, hiszpański, polski i turecki.
+- Blokowanie reklam jest domyślnie włączone. Zmień je w **Ustawienia → Blokowanie reklam**. Jeśli telewizor obsługuje przechwytywanie żądań, filtr blokuje znane adresy reklamowe i ukrywa typowe pola reklam. Reklamy w strumieniu wideo mogą nadal się pojawiać. Odśwież stronę, aby ponowić zablokowane żądania.
 
 ## Strony i wideo
 
@@ -34,14 +35,14 @@ Horizon przechowuje w pamięci jedną stronę. Zmiana karty usuwa poprzednią st
 
 ## Pobieranie i instalacja
 
-Pobierz gotowy pakiet TPK z GitHub Releases. Instalacja nie wymaga kompilowania projektu. [Pobierz Horizon 0.2.1 (.tpk)](https://github.com/Pavel-Karpov-2002/Samsung-TV-Browser/releases/download/v0.2.1/Horizon-0.2.1.tpk)
+Pobierz gotowy pakiet TPK z GitHub Releases. Instalacja nie wymaga kompilowania projektu. [Pobierz Horizon 0.2.2 (.tpk)](https://github.com/Pavel-Karpov-2002/Samsung-TV-Browser/releases/download/v0.2.2/Horizon-0.2.2.tpk)
 
 Aby zainstalować aplikację, włącz tryb deweloperski i utwórz profil podpisywania Samsung z identyfikatorem telewizora. Podpisz pobrany plik tym profilem i zainstaluj go na zgodnym telewizorze. Poniższe polecenia wykorzystują narzędzia Tizen SDK.
 
 ```powershell
-tz pack -b Horizon-0.2.1.tpk -o Horizon-0.2.1-signed.tpk -t tpk -s PROFILE_NAME -p PATH_TO_PROFILES_XML
+tz pack -b Horizon-0.2.2.tpk -o Horizon-0.2.2-signed.tpk -t tpk -s PROFILE_NAME -p PATH_TO_PROFILES_XML
 sdb connect TV_IP:26101
-sdb install Horizon-0.2.1-signed.tpk
+sdb install Horizon-0.2.2-signed.tpk
 ```
 
 ## Kompilacja z kodu źródłowego

@@ -25,6 +25,7 @@ Las cuatro imágenes se capturaron en la vista previa de escritorio. En la terce
 - Guarda y abre grupos de pestañas desde el botón de carpetas. La aplicación guarda las pestañas, las carpetas, los favoritos y los ajustes.
 - La página de inicio incluye YouTube y Gmail. Ajusta de 1 a 8 columnas, de 1 a 5 filas y uno de cinco niveles de velocidad del puntero. Las fichas sobrantes aparecen en otras páginas.
 - En los ajustes puedes elegir el idioma, el buscador, la ciudad para el tiempo, el fondo y el tamaño de los elementos. Las fotos propias requieren el selector de archivos del TV. La interfaz está disponible en inglés, ruso, español, polaco y turco.
+- El bloqueo de anuncios está activado de forma predeterminada. Se puede cambiar en **Ajustes → Bloqueo de anuncios**. Si el televisor admite la interceptación de red, el filtro bloquea solicitudes a direcciones publicitarias conocidas y oculta espacios de anuncios habituales. Pueden seguir apareciendo anuncios dentro del vídeo. Recarga la página para volver a solicitar recursos ya bloqueados.
 
 ## Sitios web y vídeo
 
@@ -34,14 +35,14 @@ Horizon mantiene un solo sitio en memoria. Al cambiar de pestaña, libera la pá
 
 ## Descarga e instalación
 
-Descarga el TPK precompilado desde GitHub Releases. Puedes instalarlo sin compilar el proyecto. [Descargar Horizon 0.2.1 (.tpk)](https://github.com/Pavel-Karpov-2002/Samsung-TV-Browser/releases/download/v0.2.1/Horizon-0.2.1.tpk)
+Descarga el TPK precompilado desde GitHub Releases. Puedes instalarlo sin compilar el proyecto. [Descargar Horizon 0.2.2 (.tpk)](https://github.com/Pavel-Karpov-2002/Samsung-TV-Browser/releases/download/v0.2.2/Horizon-0.2.2.tpk)
 
 Para instalarlo, activa el modo de desarrollador y crea un perfil de firma de Samsung que incluya el identificador de tu TV. Vuelve a firmar el archivo descargado con ese perfil e instálalo en un televisor compatible. Los comandos usan las herramientas de Tizen SDK.
 
 ```powershell
-tz pack -b Horizon-0.2.1.tpk -o Horizon-0.2.1-signed.tpk -t tpk -s PROFILE_NAME -p PATH_TO_PROFILES_XML
+tz pack -b Horizon-0.2.2.tpk -o Horizon-0.2.2-signed.tpk -t tpk -s PROFILE_NAME -p PATH_TO_PROFILES_XML
 sdb connect TV_IP:26101
-sdb install Horizon-0.2.1-signed.tpk
+sdb install Horizon-0.2.2-signed.tpk
 ```
 
 ## Compilación desde el código fuente

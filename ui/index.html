@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; connect-src https://geocoding-api.open-meteo.com https://api.open-meteo.com; object-src 'none'; form-action 'none'">
+  <title>Горизонт</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="chrome">
+    <div class="tab-row">
+      <button id="folders" class="icon" data-icon="folder" data-label="folders"></button>
+      <div id="tabs" class="tabs" role="tablist"></div>
+      <button id="add-tab" class="icon" data-icon="plus" data-label="newTab"></button>
+      <button id="settings" class="icon settings" data-icon="menu" data-label="settings"></button>
+    </div>
+    <div class="address-row">
+      <button id="back" class="icon" data-icon="back" data-label="back"></button>
+      <button id="forward" class="icon" data-icon="forward" data-label="forward"></button>
+      <button id="reload" class="icon" data-icon="reload" data-label="reload"></button>
+      <button id="home" class="icon" data-icon="home" data-label="home"></button>
+      <button id="address" class="address"><span data-icon="globe"></span><span id="address-text"></span></button>
+      <button id="save-page" class="icon" data-icon="star" data-label="addFavorite"></button>
+      <button id="enter-page" class="icon" data-icon="pointer" data-label="enterPage"></button>
+      <button id="fullscreen" class="icon" data-icon="expand" data-label="fullscreen"></button>
+    </div>
+  </header>
+  <main id="start">
+    <div class="clock">
+      <div id="time"></div>
+      <div class="date-line"><span id="date"></span><button id="weather" class="weather"></button></div>
+    </div>
+    <div class="dashboard">
+      <button id="search" class="search"><span data-icon="search"></span><span data-text="addressHint"></span><span class="search-enter" data-icon="forward"></span></button>
+      <div class="favorites-head"><h1 data-text="favorites"></h1><button id="add-favorite" class="add"><span data-icon="plus"></span><span data-text="add"></span></button></div>
+      <div id="tiles" class="tiles"></div>
+    </div>
+  </main>
+  <div id="status" role="status" hidden></div>
+  <div id="overlay" class="overlay" hidden>
+    <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+      <div class="dialog-head"><h2 id="dialog-title"></h2><button id="close" class="icon" data-icon="close" data-label="close"></button></div>
+      <div id="dialog-body"></div>
+    </section>
+  </div>
+</body>
+</html>

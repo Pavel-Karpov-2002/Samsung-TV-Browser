@@ -1,46 +1,55 @@
-# Горизонт для Samsung Smart TV
+# Horizon for Samsung Smart TV
 
-Браузер для Samsung Smart TV на Tizen 6.0–6.5. Целевая модель первой сборки — Samsung UE65BU8000UXCE с Tizen 6.5.
+**English** · [Русский](docs/README.ru.md) · [Español](docs/README.es.md) · [Polski](docs/README.pl.md) · [Türkçe](docs/README.tr.md)
 
-## Скриншоты
+A remote-friendly browser for Samsung Smart TV on Tizen 6.0–6.5. The initial target is the Samsung UE65BU8000UXCE running Tizen 6.5.
 
-[Главное меню](docs/screenshots/01-start.jpg) · [Настройки](docs/screenshots/02-settings.jpg) · [Экранная клавиатура](docs/screenshots/03-keyboard.jpg) · [Открытый сайт](docs/screenshots/04-website.jpg)
+## Screenshots
 
-Скриншоты сделаны в предпросмотре на ПК. На последнем показана панель браузера и содержимое страницы, загруженной в настольном Chromium. Источник содержимого — [страница Madeira, Wikipedia](https://en.wikipedia.org/wiki/Madeira). [Авторы статьи](https://en.wikipedia.org/w/index.php?title=Madeira&action=history) · [Лицензия текста CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+| Start page | Settings |
+| --- | --- |
+| ![Start page](docs/screenshots/01-start.jpg) | ![Settings](docs/screenshots/02-settings.jpg) |
 
-## Управление
+| Keyboard | Open website |
+| --- | --- |
+| ![Keyboard](docs/screenshots/03-keyboard.jpg) | ![Open website](docs/screenshots/04-website.jpg) |
 
-- Стрелки перемещают фокус в браузере. **OK** открывает выбранный элемент. В интерфейсе и на экранной клавиатуре доступны русский, английский, испанский, польский и турецкий.
-- Кнопка с курсором передаёт управление сайту. Стрелки двигают указатель, **OK** кликает, движение у края прокручивает страницу. **Назад** возвращает управление верхней панели. Если у пульта есть кнопки переключения каналов, в режиме курсора они прокручивают страницу крупными шагами.
-- Кнопка с углами разворачивает страницу на весь экран. Полноэкранный режим плеера также скрывает панель браузера. **Назад** возвращает панель.
-- Кнопка с папкой сохраняет открытые адреса как набор вкладок. Набор можно открыть заново. Вкладки, папки, избранное и настройки сохраняются в приложении.
-- В избранном можно менять адрес, название, цвет и иконку плитки. В меню настроек доступны поисковик, город для погоды, язык интерфейса, фон и размеры элементов. Загрузка своей фотографии зависит от наличия системного выбора файлов на телевизоре.
-- На стартовой странице по умолчанию есть YouTube и Gmail. В настройках выбираются от 1 до 8 столбцов, от 1 до 5 строк и один из 5 уровней скорости указателя пульта. Если плитки не помещаются в выбранную сетку, под ней появляются стрелки перехода между страницами.
+All four images are desktop previews. The keyboard image shows Horizon’s desktop keyboard. The TV app opens the Tizen system keyboard. The website preview combines Horizon’s toolbar with a live web page captured in desktop Chromium. [Wikipedia article](https://en.wikipedia.org/wiki/Madeira) · [Article contributors](https://en.wikipedia.org/w/index.php?title=Madeira&action=history) · [Article text license CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 
-## Сайты и видео
+## Controls
 
-Сайты работают в нативном WebView Tizen как верхнеуровневые страницы. В отдельно загруженном интерфейсе браузера используется локальный HTML. Внешним страницам интерфейсный мост недоступен.
+- Use the arrow buttons to move focus and **OK** to select. Open the address bar, search box, or any of the browser’s text fields to type with the Tizen system keyboard. Its layouts follow the TV’s settings.
+- The **Microphone** button opens the same system keyboard. Where dictation is supported, hold the microphone button on the Smart Remote, speak, release, and select **Done**. Horizon puts the result in the field for review before you search.
+- Select the pointer button to move the cursor with the arrow buttons and click with **OK**. Move to the edge of the page to scroll. **Back** returns to the toolbar. On remotes with channel buttons, those buttons scroll in larger steps in pointer mode.
+- Use the full-screen button to hide the toolbar. The video player can also enter full screen. Press **Back** to return to the toolbar.
+- Use the folder button to save and reopen sets of tabs. Tabs, folders, favorites, and settings are stored in the app.
+- The start page begins with YouTube and Gmail. You can edit tiles and choose 1–8 columns, 1–5 rows, and one of five pointer speeds. Extra tiles appear on additional pages.
+- Settings also cover the interface language, search engine, weather city, background, and element sizes. Custom photos use the TV’s file picker where available. Horizon’s interface supports English, Russian, Spanish, Polish, and Turkish.
 
-В памяти находится одна активная вкладка с сайтом. Переключение выгружает предыдущую страницу и останавливает её видео. При возврате загружается сохранённый адрес, поэтому позиция прокрутки, несохранённый текст и позиция видео зависят от того, сохраняет ли их сайт. WebView использует кэш движка, а воспроизведение идёт напрямую через медиастек телевизора. Полноэкранный режим убирает панель и скрывает неподвижный указатель. Разрешение видео, кодеки и поддержка DRM зависят от сайта и прошивки.
+## Websites and video
 
-## Сборка и установка
+Websites load as top-level pages in Tizen’s native WebView. The browser interface runs in a separate local view. The interface bridge is available only in the local view.
 
-На Windows с .NET Core SDK 3.1 и Tizen Studio:
+Horizon keeps one website in memory. When you switch tabs, it releases the previous page and stops its video. Returning to a tab reloads its saved address. Scroll position, unsaved text, and playback position depend on what the website restores. Playback uses the TV’s media stack. Resolution, codec support, and DRM depend on the site and TV firmware.
+
+## Build and install
+
+On Windows with .NET Core SDK 3.1 and Tizen Studio:
 
 ```powershell
 dotnet build native/Horizon.csproj -c Release /p:TizenCreateTpkOnBuild=true
-tz pack -b native/bin/Release/tizen60/org.horizon.tvbrowser-0.2.0.tpk -o Horizon-0.2.0.tpk -t tpk -s ИМЯ_ПРОФИЛЯ -p ПУТЬ_К_PROFILES_XML
-sdb connect IP_ТЕЛЕВИЗОРА:26101
-sdb install Horizon-0.2.0.tpk
+tz pack -b native/bin/Release/tizen60/org.horizon.tvbrowser-0.2.1.tpk -o Horizon-0.2.1.tpk -t tpk -s PROFILE_NAME -p PATH_TO_PROFILES_XML
+sdb connect TV_IP:26101
+sdb install Horizon-0.2.1.tpk
 ```
 
-Для установки на физический телевизор требуется режим разработчика и профиль Samsung, включающий идентификатор телевизора. Пакет подписывается локально. Ключи и профиль подписи не входят в репозиторий.
+Installing on a physical TV requires Developer Mode and a Samsung signing profile that includes the TV’s device ID. Sign the package locally.
 
-Интерфейс можно открыть на компьютере через `ui/index.html`. В этом режиме ссылки открываются в отдельной вкладке браузера компьютера. Настоящее открытие сайтов в окне приложения, медиастек, пульт и экранную клавиатуру Samsung следует проверять на телевизоре.
+Open `ui/index.html` on a computer to preview the interface. Sites open in a separate desktop browser tab. Use a physical TV to verify the system keyboard, Smart Remote dictation, website compatibility, and video playback.
 
-## Источники
+## Credits
 
-- Подключение Chromium/EFL и обработка указателя используют подход проекта [Overscan](https://github.com/Apps2Samsung/Overscan). Лицензия приведена в `THIRD-PARTY-NOTICES.txt`.
-- Фотографии для фона принадлежат [Reinaldo Photography](https://unsplash.com/photos/an-aerial-view-of-an-island-in-the-middle-of-the-ocean-JYZ77pxXaTw) и [Colin Watts](https://unsplash.com/photos/green-trees-on-island-during-daytime-2FOO_-xcInA). Использованы по [лицензии Unsplash](https://unsplash.com/license).
-- Температура и поиск города предоставлены [Open-Meteo](https://open-meteo.com/).
-- Версии движка приведены в [спецификациях Samsung](https://developer.samsung.com/smarttv/develop/specifications/web-engine-specifications.html).
+- Chromium/EFL initialization and pointer handling use the approach from [Overscan](https://github.com/Apps2Samsung/Overscan). See [third-party notices](THIRD-PARTY-NOTICES.txt).
+- The background photos are by [Reinaldo Photography](https://unsplash.com/photos/an-aerial-view-of-an-island-in-the-middle-of-the-ocean-JYZ77pxXaTw) and [Colin Watts](https://unsplash.com/photos/green-trees-on-island-during-daytime-2FOO_-xcInA), under the [Unsplash License](https://unsplash.com/license).
+- Temperature and city search use [Open-Meteo](https://open-meteo.com/).
+- Engine and system keyboard details are in the [Samsung web engine specifications](https://developer.samsung.com/smarttv/develop/specifications/web-engine-specifications.html) and the [TizenFX Entry API](https://samsung.github.io/TizenFX/API6/api/ElmSharp.Entry.html).
